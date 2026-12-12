@@ -9,6 +9,12 @@ class Handler(BaseHTTPRequestHandler):
   path=urlsplit(self.path).path
   if path=='/':
    self.send(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8');threading.Thread(target=refresh,daemon=True).start();return
+  if path=='/solana-history':
+   try:
+    obj=json.loads((ROOT/'research'/'solana-history.json').read_text())
+   except (OSError,ValueError):
+    obj={'assets':[]}
+   self.send(200,json.dumps(obj).encode(),'application/json');return
   snap=read('snapshot.json',{})
   if path in ('/data','/radar','/status'):
    if path=='/status':obj={'generated_at':snap.get('generated_at')}
