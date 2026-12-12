@@ -27,3 +27,12 @@ European Black–Scholes scenarios with zero interest rates, 30 daily log return
 
 ## Development
 See [CONTRIBUTING.md](CONTRIBUTING.md), [AI_POLICY.md](AI_POLICY.md) and [SECURITY.md](SECURITY.md). No licence has been selected in this snapshot.
+
+## How CoinGecko API is used
+CoinGecko Pro supplies asset discovery, derivatives category membership and daily USD price history. These prices drive realised volatility and synthetic option premiums, rather than merely decorating the interface. See [endpoint details](COINGECKO.md).
+
+## How Solana is used
+Discovery selects assets with Solana mint addresses from CoinGecko platform metadata, with SOL as an explicit research underlying. This release does not connect wallets, execute transactions or independently query Solana on-chain pools. Direct on-chain integration remains to be verified or added before submission.
+
+## Hackathon development
+The Phoenix Options v0.4 source snapshot was published on 12 December 2026 during the Long Tail build window. The repository includes discovery, pricing, historical scenarios, event radar and automated tests. Earlier development dates are not established by this initial Git commit.
