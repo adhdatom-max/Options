@@ -1,5 +1,7 @@
 # Options
 
+**[Watch the hackathon demo](https://youtu.be/psybiYqQUaA)**
+
 An educational options scenario and risk research tool for Solana assets, powered by CoinGecko. Built by ArtemisInk for the Long Tail hackathon.
 
 **[Live demo](https://options.solplenum.vip/)** · [Architecture](ARCHITECTURE.md) · [CoinGecko integration](COINGECKO.md)
