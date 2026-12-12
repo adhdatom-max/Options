@@ -16,6 +16,7 @@ python3 -m unittest discover -v
 python3 -m compileall -q .
 export COINGECKO_API_KEY=YOUR_OWN_PRO_KEY
 python3 discover.py
+python3 liquidity.py # optional paid on-chain requests
 python3 cache.py --force
 python3 serve.py --port 8788
 ```
@@ -32,7 +33,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [AI_POLICY.md](AI_POLICY.md) and [SECURI
 CoinGecko Pro supplies asset discovery, derivatives category membership and daily USD price history. These prices drive realised volatility and synthetic option premiums, rather than merely decorating the interface. See [endpoint details](COINGECKO.md).
 
 ## How Solana is used
-Discovery selects assets with Solana mint addresses from CoinGecko platform metadata, with SOL as an explicit research underlying. This release does not connect wallets, execute transactions or independently query Solana on-chain pools. Direct on-chain integration remains to be verified or added before submission.
+Discovery selects assets with Solana mint addresses from CoinGecko platform metadata, with SOL as an explicit research underlying. This release does not connect wallets, execute transactions or independently query Solana on-chain pools. The optional liquidity collector queries CoinGecko's Solana on-chain token pools endpoint, displaying reported pool reserves and 24-hour volume alongside scenarios. This is spot-market context, not options liquidity. Run `python3 liquidity.py` after discovery to populate the cached panel (up to ten assets, first page each). Live deployment and provider responses must be verified before submission.
 
 ## Hackathon development
 The Phoenix Options v0.4 source snapshot was published on 12 December 2026 during the Long Tail build window. The repository includes discovery, pricing, historical scenarios, event radar and automated tests. Earlier development dates are not established by this initial Git commit.
