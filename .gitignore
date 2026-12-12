@@ -11,3 +11,4 @@ backup/
 *.db-*
 *.zip
 *.tar.gz
+!.env.example
