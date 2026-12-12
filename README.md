@@ -30,7 +30,7 @@ Open http://127.0.0.1:8788/. Use your own CoinGecko Pro key; never commit it. Di
 European Black–Scholes scenarios with zero interest rates, 30 daily log returns annualised using 365 days, and 7/14/30-day expiries. Calls and puts are at the money; strangles use strikes ±5%. Historical windows overlap and are not independent trials. Historical fallback may use older data. Category membership is not proof of an options market. Premiums are model outputs, not executable quotes; liquidity, slippage and real fees are not modelled in historical windows. The separate observation engine uses an illustrative 2% premium-based cost. Headline matches are not verified causal links; optional AI notes are unverified commentary. Not investment advice.
 
 ## Development
-See [CONTRIBUTING.md](CONTRIBUTING.md), [AI_POLICY.md](AI_POLICY.md) and [SECURITY.md](SECURITY.md). No licence has been selected in this snapshot.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [AI_POLICY.md](AI_POLICY.md) and [SECURITY.md](SECURITY.md). Released under the [MIT licence](LICENSE).
 
 ## How CoinGecko API is used
 CoinGecko Pro supplies asset discovery, derivatives category membership and daily USD price history. These prices drive realised volatility and synthetic option premiums, rather than merely decorating the interface. See [endpoint details](COINGECKO.md).
