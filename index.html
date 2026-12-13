@@ -17,41 +17,7 @@ main{max-width:1800px;padding:18px 28px}h1{font-size:clamp(30px,3vw,48px);margin
   }
   for(const a of assets){
    const row=document.createElement('tr');
-   [a.id,a.liquidity_usd==null?'Unavailable':'<script>
-const $=id=>document.getElementById(id);let assets=[],mode='ask',kind='straddle',days=14;const names={call:'Long call',put:'Long put',straddle:'Long straddle',strangle:'Long strangle'},ex={call:'Benefits if the price rises enough to cover the premium.',put:'Benefits if the price falls enough to cover the premium.',straddle:'Benefits from a sufficiently large move in either direction.',strangle:'Costs less than a straddle in this model, but needs a larger move.'};const money=x=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:Math.abs(x)<1?8:2}).format(x);function dateLabel(x){if(!x)return "date unavailable";let d=new Date(x);return Number.isNaN(d.getTime())?"date unavailable":new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(d)}function render(){let a=assets[+$('asset').value];$('radar').hidden=mode!=='ask';$('manual').hidden=mode==='ask';$('suggest').hidden=mode!=='ask';$('ask').classList.toggle('active',mode==='ask');$('explore').classList.toggle('active',mode==='manual');$('result').hidden=true;if(!a)return;let s=a.spot_usd,v=a.annualized_realized_volatility;$('source').textContent=`${a.daily_points||0} saved daily prices · ${dateLabel(a.as_of)} · ${a.historical_fallback?'Historical scenario — older price and volatility':a.status}`;if(a.status!=='ready'||!(s>0)||!Number.isFinite(v)){ $('suggest').textContent='Current model unavailable; historical windows may still be available below.';return;}if(mode==='ask'){kind='straddle';$('suggest').textContent=`Phoenix sees ${(v*100).toFixed(1)}% annualised historical volatility. Explore a two-direction scenario to understand the cost of a large move. There is not enough directional evidence to recommend a trade.`;}document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('active',b.dataset.k===kind));let p=a.model_premiums_usd?.[days]?.[kind],budget=+$('budget').value;if(!(p>0)||!(budget>0&&budget<=1000000))return;let units=budget/p,lo=kind==='strangle'?s*.95:s,hi=kind==='strangle'?s*1.05:s;let payoff=end=>units*((kind!=='put'?Math.max(0,end-hi):0)+(kind!=='call'?Math.max(0,lo-end):0)-p);let be=kind==='call'?money(hi+p):kind==='put'?(lo-p>=0?money(lo-p):'None below spot'):[lo-p>=0?money(lo-p):'No lower break-even',money(hi+p)].join(' / ');$('result').hidden=false;$('strategy').textContent=names[kind];$('explain').textContent=ex[kind];$('metrics').replaceChildren(...[['Last recorded price',money(s)],['Model premium per unit',money(p)],['Maximum loss',money(budget)],['Break-even at expiry',be],['Historical volatility',(v*100).toFixed(1)+'%']].map(([k,v])=>{let d=document.createElement('div');d.className='metric';d.append(k);let b=document.createElement('strong');b.textContent=v;d.append(b);return d}));let m=+$('move').value,end=s*(1+m/100);$('moveLabel').textContent=(m>0?'+':'')+m+'%';$('outcome').textContent=`At ${money(end)}: simulated ${payoff(end)>=0?'profit':'loss'} ${money(Math.abs(payoff(end)))}`;let vals=Array.from({length:101},(_,i)=>payoff(s*i/50)),min=Math.min(0,...vals),max=Math.max(0,...vals),y=n=>160-(n-min)/(max-min||1)*140;let points=vals.map((n,i)=>`${40+i*5.2},${y(n)}`).join(' ');$('chart').innerHTML=`<line x1="40" x2="560" y1="${y(0)}" y2="${y(0)}" stroke="#87948b" stroke-dasharray="5 5"/><polyline points="${points}" fill="none" stroke="#234b43" stroke-width="3"/><text x="40" y="183" font-size="12">−100%</text><line x1="300" x2="300" y1="20" y2="164" stroke="#87948b" stroke-dasharray="3 5"/><text x="300" y="183" text-anchor="middle" font-size="12">Spot</text><text x="300" y="200" text-anchor="middle" font-size="12">${money(s)}</text><text x="520" y="183" font-size="12">+100%</text>`;}
-$('ask').onclick=()=>{mode='ask';render()};$('explore').onclick=()=>{$('selectedEvent')?.remove();mode='manual';render()};document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;render()});document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{days=+b.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('active',x===b));render()});['asset','budget','move'].forEach(id=>$(id).oninput=()=>{if(id==='asset')$('selectedEvent')?.remove();render()});fetch('/data').then(r=>r.json()).then(d=>{assets=d.results||[];assets.forEach((a,i)=>{let o=document.createElement('option');o.value=i;o.textContent=a.name||a.id;$('asset').append(o)});if(!assets.length)$('source').textContent='No saved research found. Open through the local server.';render();loadRadar()}).catch(()=>{$('source').textContent='Saved research unavailable. Open through the local server.'});async function loadRadar(){let box=$('radarEvents');try{let r=await fetch('/radar'),d=await r.json();box.replaceChildren();$('radarCoverage').textContent='Last 7 days; up to 500 recent records per database. Exact asset-name headline matches only. No causal or directional estimate. '+(d.errors||[]).join('; ');if(!d.events.length)box.textContent='No matching recent events found in available sources. This does not mean the market is quiet.';for(let e of d.events){let card=document.createElement('article');card.style.cssText='border-top:1px solid #d9ded3;padding:16px 0';let h=document.createElement('strong');h.textContent=e.title;card.append(h);let p=document.createElement('p');p.textContent=e.asset+' · '+dateLabel(e.observed)+' · Direction unknown';card.append(p);let detail=document.createElement('small');detail.textContent='Discovery evidence: '+e.evidence;card.append(detail);if(e.ai_note){let n=document.createElement('p');n.textContent='Phoenix AI hypothesis (unverified): '+e.ai_note;card.append(n)}if(e.url){let a=document.createElement('a');a.href=e.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=' Read source';card.append(a)}let row=document.createElement('p');let b=document.createElement('button');b.textContent=e.ready?'Explore a two-direction scenario':'History not ready';b.disabled=!e.ready;b.onclick=()=>{let i=assets.findIndex(a=>a.id===e.asset_id);if(i<0)return;$('asset').value=i;mode='ask';kind='straddle';render();let context=$('selectedEvent');if(!context){context=document.createElement('div');context.id='selectedEvent';context.className='metric';context.setAttribute('role','status');$('asset').parentElement.insertBefore(context,$('asset').parentElement.firstChild)}context.replaceChildren();let heading=document.createElement('strong');heading.textContent='Exploring this event';context.append(heading,document.createTextNode(e.title));let note=document.createElement('p');note.textContent='Direction unknown. Compare upward and downward price moves using the simulated straddle below. This is not an event-specific forecast.';context.append(note);if(e.ai_note){let hypothesis=document.createElement('p');hypothesis.textContent='Unverified hypothesis: '+e.ai_note;context.append(hypothesis)}let clear=document.createElement('button');clear.textContent='Clear event';clear.onclick=()=>context.remove();context.append(clear);context.scrollIntoView({block:'center',behavior:'smooth'})};row.append(b);card.append(row);box.append(card)}}catch(e){box.textContent='Local radar unavailable. Calculator remains available.'}}</script><!-- independent-history-v2 -->
-<script>
-(()=>{
-function start(){
- const select=document.getElementById('asset'), explorer=document.querySelector('.explorer');
- if(!select||!explorer)return;
- let panel=document.getElementById('independentHistoryPanel');
- if(!panel){panel=document.createElement('section');panel.id='independentHistoryPanel';explorer.append(panel)}
- panel.hidden=false;panel.style.gridColumn='1 / -1';
- panel.innerHTML='<small>COINGECKO / HISTORICAL RESEARCH</small><h2>What happened before?</h2><p id="offlineHistorySummary">Loading saved research…</p><div class="grid" id="offlineHistoryTiles"></div><p class="muted">Overlapping historical windows, not independent trials or forecasts. Simulated outcomes are not actual options returns.</p>';
- let rows=[];
- function draw(){
- const a=assets[Number(select.value)]; const d=document.querySelector('[data-d].active')?.dataset.d||'14'; const k=document.querySelector('[data-k].active')?.dataset.k||'straddle';
- const h=a?.historical?.[d], moves=(h?.moves||[]).filter(Number.isFinite), box=document.getElementById('offlineHistoryTiles');box.replaceChildren();
- document.getElementById('offlineHistorySummary').textContent=a?`${a.name} · ${d} days · ${a.daily_points} saved prices · ${moves.length} complete windows`:'No asset selected';
- const tile=(label,value)=>{const el=document.createElement('div');el.className='metric';el.append(label);const b=document.createElement('strong');b.textContent=value;el.append(b);box.append(el)};
- if(!moves.length){tile('Historical windows','Unavailable');return;}
- for(const t of [5,10,20])tile(`Moved ${t}% or more`,(100*moves.filter(m=>Math.abs(m)>=t/100).length/moves.length).toFixed(1)+'%');
- const model=h.models?.[k];if(model?.n>0){tile('Simulated profitable periods',(100*model.profitable/model.n).toFixed(1)+'%');tile('Modelled periods',String(model.n));}
- tile('Latest consecutive prices',String(a.consecutive_days??'Unknown'));
- }
- document.addEventListener('click',()=>queueMicrotask(draw));select.addEventListener('change',draw);select.addEventListener('input',draw);
- setInterval(draw,1000);draw();
-}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
-})();
-</script>
-<script>
-const stamp=document.createElement('small');document.querySelector('header').append(stamp);
-async function updateSnapshot(){try{let st=await fetch('/status').then(r=>r.json());stamp.textContent=st.generated_at?'Research cached '+new Date(st.generated_at).toLocaleTimeString():'Preparing first cache';let d=await fetch('/data').then(r=>r.json());if(!d.results?.length)return;let id=assets[+$('asset').value]?.id;assets=d.results;$('asset').replaceChildren(...assets.map((a,i)=>{let o=document.createElement('option');o.value=i;o.textContent=a.name||a.id;return o}));$('asset').value=Math.max(0,assets.findIndex(a=>a.id===id));render();loadRadar()}catch(e){stamp.textContent='Refresh unavailable; retaining saved view'}}
-setInterval(updateSnapshot,30000);setTimeout(updateSnapshot,2000);
-</script></html>
-+a.liquidity_usd.toLocaleString('en-US',{maximumFractionDigits:2}),a.daily_points,a.consecutive_days,a.volatility_ready?'31+ consecutive days':'Insufficient history'].forEach((value,i)=>{
+   [a.id,a.liquidity_usd==null?'Unavailable':'$'+a.liquidity_usd.toLocaleString('en-US',{maximumFractionDigits:2}),a.daily_points,a.consecutive_days,a.volatility_ready?'31+ consecutive days':'Insufficient history'].forEach((value,i)=>{
     const cell=document.createElement('td');cell.textContent=value;cell.style.padding='10px 6px';cell.style.borderBottom='1px solid #d9ded3';if(i===4)cell.style.color=a.volatility_ready?'#234b43':'#a56b24';row.append(cell);
    });document.getElementById('solana-history-rows').append(row);
   }
@@ -82,13 +48,33 @@ function start(){
  tile('Latest consecutive prices',String(a.consecutive_days??'Unknown'));
  }
  document.addEventListener('click',()=>queueMicrotask(draw));select.addEventListener('change',draw);select.addEventListener('input',draw);
- setInterval(draw,1000);draw();
+ setInterval(()=>{if(!document.hidden)draw()},1000);draw();
 }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
 <script>
 const stamp=document.createElement('small');document.querySelector('header').append(stamp);
-async function updateSnapshot(){try{let st=await fetch('/status').then(r=>r.json());stamp.textContent=st.generated_at?'Research cached '+new Date(st.generated_at).toLocaleTimeString():'Preparing first cache';let d=await fetch('/data').then(r=>r.json());if(!d.results?.length)return;let id=assets[+$('asset').value]?.id;assets=d.results;$('asset').replaceChildren(...assets.map((a,i)=>{let o=document.createElement('option');o.value=i;o.textContent=a.name||a.id;return o}));$('asset').value=Math.max(0,assets.findIndex(a=>a.id===id));render();loadRadar()}catch(e){stamp.textContent='Refresh unavailable; retaining saved view'}}
-setInterval(updateSnapshot,30000);setTimeout(updateSnapshot,2000);
+async function updateSnapshot(){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),25000);
+ const request=url=>fetch(url,{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r});
+ try{let st=await request('/status').then(r=>r.json());stamp.textContent=st.generated_at?'Research cached '+new Date(st.generated_at).toLocaleTimeString():'Preparing first cache';let d=await request('/data').then(r=>r.json());if(!d.results?.length)return;let id=assets[+$('asset').value]?.id;assets=d.results;$('asset').replaceChildren(...assets.map((a,i)=>{let o=document.createElement('option');o.value=i;o.textContent=a.name||a.id;return o}));$('asset').value=Math.max(0,assets.findIndex(a=>a.id===id));render();loadRadar()}catch(e){stamp.textContent='Refresh unavailable; retaining saved view'}finally{clearTimeout(timeout)}}
+let refreshPending=false;
+async function refreshVisible(){
+ if(document.hidden || refreshPending) return;
+ refreshPending=true;
+ try {await updateSnapshot()} finally {refreshPending=false}
+}
+document.addEventListener('visibilitychange',refreshVisible);
+setInterval(refreshVisible,30000);setTimeout(async()=>{
+ if(document.hidden)return;
+ try{
+ const response=await fetch('/status');
+ if(!response.ok)throw Error();
+ const st=await response.json();
+ stamp.textContent=st.generated_at?'Research cached '+new Date(st.generated_at).toLocaleTimeString():'Preparing first cache';
+ if(!assets.length)await refreshVisible();
+ }catch{stamp.textContent='Refresh unavailable; retaining saved view'}
+},2000);
 </script></html>
